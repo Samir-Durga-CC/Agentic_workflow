@@ -1,360 +1,443 @@
 <!doctype html>
 <html lang="en">
-  <head>
+
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI Agent Workshop</title>
 
     <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: Arial, sans-serif;
-      }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
 
-      body {
-        background: #f4f6f8;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-      }
+        body {
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
 
-      .chat-container {
-        width: 800px;
-        height: 650px;
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        .chat-container {
+            width: 800px;
+            height: 650px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 
-        display: flex;
-        flex-direction: column;
-      }
+            display: flex;
+            flex-direction: column;
+        }
 
-      .header {
-        padding: 18px;
-        border-bottom: 1px solid #ddd;
-        font-size: 22px;
-        font-weight: bold;
-      }
+        .header {
+            padding: 18px;
+            border-bottom: 1px solid #ddd;
+            font-size: 22px;
+            font-weight: bold;
+        }
 
-      .chat-area {
-        flex: 1;
-        padding: 20px;
-        overflow-y: auto;
-      }
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
 
-      .input-area {
-        display: flex;
-        gap: 10px;
-        padding: 15px;
-        border-top: 1px solid #ddd;
-      }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-top: 1px solid #ddd;
+        }
 
-      textarea {
-        flex: 1;
-        resize: none;
-        height: 55px;
-        padding: 12px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        font-size: 16px;
-      }
+        textarea {
+            flex: 1;
+            resize: none;
+            height: 55px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
 
-      button {
-        width: 110px;
-        border: none;
-        border-radius: 8px;
-        background: royalblue;
-        color: white;
-        font-size: 16px;
-        cursor: pointer;
-      }
+        button {
+            width: 110px;
+            border: none;
+            border-radius: 8px;
+            background: royalblue;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
 
-      button:hover {
-        background: #184dc5;
-      }
-      .message {
-        max-width: 70%;
-        padding: 12px 15px;
-        border-radius: 10px;
-        margin-bottom: 15px;
-        white-space: pre-wrap;
-        width: fit-content;
-      }
+        button:hover {
+            background: #184dc5;
+        }
 
-      .user {
-        margin-left: auto;
-        background: #d8ecff;
-      }
+        .message {
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            width: fit-content;
+        }
 
-      .assistant {
-        background: #ececec;
-      }
+        .user {
+            margin-left: auto;
+            background: #d8ecff;
+        }
 
-       .leave-summary {
-        display: flex;
-        gap: 10px;
-        padding: 15px;
-        border-bottom: 1px solid #333;
-      }
+        .assistant {
+            background: #ececec;
+        }
 
-      .leave-card {
-        flex: 1;
+        .leave-summary {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #333;
+        }
 
-        background: #2c2c2c;
+        .leave-card {
+            flex: 1;
 
-        border-radius: 10px;
+            background: #2c2c2c;
 
-        padding: 12px;
+            border-radius: 10px;
 
-        text-align: center;
-      }
+            padding: 12px;
 
-      .leave-card h4 {
-        margin-bottom: 8px;
+            text-align: center;
+        }
 
-        color: #bfbfbf;
+        .leave-card h4 {
+            margin-bottom: 8px;
 
-        font-size: 14px;
+            color: #bfbfbf;
 
-        font-weight: normal;
-      }
+            font-size: 14px;
 
-      .leave-card span {
-        font-size: 26px;
+            font-weight: normal;
+        }
 
-        font-weight: bold;
+        .leave-card span {
+            font-size: 26px;
 
-        color: #4caf50;
-      }
+            font-weight: bold;
 
+            color: #4caf50;
+        }
     </style>
     <script src="config.js"></script>
-  </head>
-  <body>
+</head>
+
+<body>
     <div class="chat-container">
-      <div class="header">AI Assistant</div>
+        <div class="header">AI Assistant</div>
 
-      <div class="chat-area" id="chatArea"></div>
+        <div class="chat-area" id="chatArea"></div>
 
-      <div class="input-area">
-        <textarea id="input" placeholder="Type your message..."></textarea>
+        <div class="input-area">
+            <textarea id="input" placeholder="Type your message..."></textarea>
 
-        <button id="sendBtn">Send</button>
-      </div>
-       <div class="leave-summary">
-      <div class="leave-card">
-        <h4>Sick</h4>
-        <span id="sickLeave">1.5</span>
-      </div>
+            <button id="sendBtn">Send</button>
+        </div>
+        <div class="leave-summary">
+            <div class="leave-card">
+                <h4>Sick</h4>
+                <span id="sickLeave">1.5</span>
+            </div>
 
-      <div class="leave-card">
-        <h4>Privilege</h4>
-        <span id="privilegeLeave">8</span>
-      </div>
+            <div class="leave-card">
+                <h4>Privilege</h4>
+                <span id="privilegeLeave">8</span>
+            </div>
 
-      <div class="leave-card">
-        <h4>Unpaid</h4>
-        <span id="unpaidLeave">∞</span>
-      </div>
+            <div class="leave-card">
+                <h4>Unpaid</h4>
+                <span id="unpaidLeave">∞</span>
+            </div>
+        </div>
     </div>
-    </div>
-
     <script>
-      const input = document.getElementById("input");
-      const sendBtn = document.getElementById("sendBtn");
-      const chatArea = document.getElementById("chatArea");
-      const GROQ_API_KEY = window.config.GROQ_API_KEY;
 
-      let messages = [
-        {
-          role: "system",
-          content:
-            "You are an helpful assistant, if user ask to do any read or write operation or database access,simpley said i don't have access to that tool i can guide you only.explain in short and consise manner.",
-        },
-      ];
 
-      // -------------------- Send --------------------
+        const input = document.getElementById("input");
+        const sendBtn = document.getElementById("sendBtn");
+        const chatArea = document.getElementById("chatArea");
 
-      sendBtn.onclick = async () => {
-        const text = input.value.trim();
+        const GROQ_API_KEY = window.config.GROQ_API_KEY;
 
-        if (!text) return;
+        // -------------------- Memory --------------------
 
-        sendBtn.disabled = true;
-
-        messages.push({
-          role: "user",
-          content: text,
-        });
-
-        renderMessages();
-
-        input.value = "";
-
-        await askGroq();
-
-        sendBtn.disabled = false;
-        input.focus();
-      };
-
-      // -------------------- Render --------------------
-
-      function renderMessages() {
-        chatArea.innerHTML = "";
-
-        messages.forEach((message) => {
-          if (message.role === "system") return;
-
-          const div = document.createElement("div");
-          div.className = `message ${message.role}`;
-          div.textContent = message.content;
-
-          chatArea.appendChild(div);
-        });
-
-        chatArea.scrollTop = chatArea.scrollHeight;
-      }
-
-      // -------------------- Enter Key --------------------
-
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          sendBtn.click();
-        }
-      });
-
-      // -------------------- LLM --------------------
-
-      async function askGroq() {
-        // Temporary thinking message
-        messages.push({
-          role: "assistant",
-          content: "Thinking...",
-        });
-
-        renderMessages();
-
-        try {
-          const response = await fetch(
-            "https://api.groq.com/openai/v1/chat/completions",
+        let messages = [
             {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${GROQ_API_KEY}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                model: "openai/gpt-oss-20b",
-                messages,
-              }),
+                role: "system",
+                content: `
+You are the Keka AI Assistant.
+
+Help employees check leave balance and apply for leave.
+
+IMPORTANT:
+- If the user asks about leave balance, ALWAYS call checkLeaveBalance.
+- If the user asks to apply leave, ALWAYS call applyLeave.
+- Never answer these questions from your own knowledge.
+- If a tool exists, call the tool.
+`,
             },
-          );
+        ];
 
-          if (!response.ok) {
-            throw new Error(await response.text());
-          }
+        // -------------------- Send --------------------
 
-          const data = await response.json();
+        sendBtn.onclick = async () => {
+            const text = input.value.trim();
 
-          console.log("Complete API Response");
-          console.log(data);
+            if (!text) return;
 
-          const assistantReply =
-            data.choices?.[0]?.message?.content ?? "No response received.";
+            sendBtn.disabled = true;
 
-          // Replace "Thinking..."
-          messages[messages.length - 1] = {
-            role: "assistant",
-            content: assistantReply,
-          };
+            messages.push({
+                role: "user",
+                content: text,
+            });
 
-          renderMessages();
+            renderMessages();
 
-          console.clear();
-          console.log("Conversation Memory");
-          console.table(messages);
-        } catch (err) {
-          messages[messages.length - 1] = {
-            role: "assistant",
-            content: "Something went wrong.",
-          };
+            input.value = "";
 
-          renderMessages();
+            await askGroq();
 
-          console.error(err);
-        }
-      }
+            sendBtn.disabled = false;
+            input.focus();
+        };
 
-      // tools
+        // -------------------- Render --------------------
 
-      let leaveBalance = {
-        sickLeave: 2,
-        privilegeLeave: 8,
-        unpaidLeave: "∞",
-      };
+        function renderMessages() {
+            chatArea.innerHTML = "";
 
-      function updateLeaveCards() {
-        document.getElementById("sickLeave").textContent =
-          leaveBalance.sickLeave;
-        document.getElementById("privilegeLeave").textContent =
-          leaveBalance.privilegeLeave;
-        document.getElementById("unpaidLeave").textContent =
-          leaveBalance.unpaidLeave;
-      }
+            messages.forEach((message) => {
+                if (message.role === "system") return;
 
-      updateLeaveCards();
+                const div = document.createElement("div");
 
-      function applyLeave(type, days) {
-        // Unlimited leave
-        if (type === "unpaidLeave") {
-          updateLeaveCards();
-          return {
-            success: true,
-            message: `${days} day(s) of unpaid leave applied.`,
-            balance: leaveBalance,
-          };
+                div.className = `message ${message.role}`;
+
+                div.textContent = message.content;
+
+                chatArea.appendChild(div);
+            });
+
+            chatArea.scrollTop = chatArea.scrollHeight;
         }
 
-        // Invalid leave type
-        if (!(type in leaveBalance)) {
-          return {
-            success: false,
-            message: "Invalid leave type.",
-          };
+        // -------------------- Enter Key --------------------
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendBtn.click();
+            }
+        });
+
+        // -------------------- Ask LLM --------------------
+
+        async function askGroq() {
+            try {
+                const response = await fetch(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${GROQ_API_KEY}`,
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            model: "openai/gpt-oss-20b",
+                            messages,
+                            tools,
+                            tool_choice: "auto",
+                        }),
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+
+                const data = await response.json();
+
+                console.clear();
+                console.log("========== RAW RESPONSE ==========");
+                console.log(data);
+
+                const msg = data.choices[0].message;
+
+                // ----------------------------------------------------
+                // BRANCH 6 DEMO
+                // LLM DECIDES WHICH TOOL TO CALL
+                // WE DO NOT EXECUTE THE TOOL YET
+                // ----------------------------------------------------
+
+                if (msg.tool_calls && msg.tool_calls.length > 0) {
+                    console.log("🤖 LLM decided to call a Tool\n");
+
+                    msg.tool_calls.forEach((toolCall, index) => {
+                        console.log(`Tool #${index + 1}`);
+                        console.log("Function :", toolCall.function.name);
+                        console.log("Arguments:", toolCall.function.arguments);
+                        console.log("--------------------------------");
+                    });
+
+                    messages.push({
+                        role: "assistant",
+                        content:
+                            "🔧 Tool call detected.\n\nOpen the Developer Console to see which function the LLM wants to execute.",
+                    });
+
+                    renderMessages();
+                    return;
+                }
+
+                // Normal text response
+
+                messages.push({
+                    role: "assistant",
+                    content: msg.content ?? "No response.",
+                });
+
+                renderMessages();
+
+                console.log("========== MEMORY ==========");
+                console.table(messages);
+            } catch (err) {
+                console.error(err);
+
+                messages.push({
+                    role: "assistant",
+                    content: "Something went wrong.",
+                });
+
+                renderMessages();
+            }
         }
 
-        // Not enough balance
-        if (leaveBalance[type] < days) {
-          return {
-            success: false,
-            message: `Only ${leaveBalance[type]} day(s) available.`,
-          };
+        // ====================================================
+        // Backend Functions
+        // ====================================================
+
+        let leaveBalance = {
+            sickLeave: 2,
+            privilegeLeave: 8,
+            unpaidLeave: "∞",
+        };
+
+        function updateLeaveCards() {
+            document.getElementById("sickLeave").textContent =
+                leaveBalance.sickLeave;
+
+            document.getElementById("privilegeLeave").textContent =
+                leaveBalance.privilegeLeave;
+
+            document.getElementById("unpaidLeave").textContent =
+                leaveBalance.unpaidLeave;
         }
 
-        // Deduct leave
-        leaveBalance[type] -= days;
-        leaveBalance[type] = Number(leaveBalance[type].toFixed(1));
-
-        // Refresh the UI
         updateLeaveCards();
 
-        return {
-          success: true,
-          message: `${days} day(s) applied successfully.`,
-          balance: leaveBalance,
-        };
-      }
+        function checkLeaveBalance() {
+            return {
+                success: true,
+                balance: leaveBalance,
+            };
+        }
 
-      function checkLeaveBalance() {
-        return {
-          success: true,
-          balance: leaveBalance,
-        };
-      }
+        function applyLeave(type, days) {
+            if (type === "unpaidLeave") {
+                updateLeaveCards();
+
+                return {
+                    success: true,
+                    message: `${days} day(s) applied.`,
+                    balance: leaveBalance,
+                };
+            }
+
+            if (!(type in leaveBalance)) {
+                return {
+                    success: false,
+                    message: "Invalid leave type.",
+                };
+            }
+
+            if (leaveBalance[type] < days) {
+                return {
+                    success: false,
+                    message: `Only ${leaveBalance[type]} day(s) available.`,
+                };
+            }
+
+            leaveBalance[type] -= days;
+
+            leaveBalance[type] = Number(
+                leaveBalance[type].toFixed(1)
+            );
+
+            updateLeaveCards();
+
+            return {
+                success: true,
+                message: `${days} day(s) applied successfully.`,
+                balance: leaveBalance,
+            };
+        }
+
+        // ====================================================
+        // Tool Definitions
+        // ====================================================
+
+        const tools = [
+            {
+                type: "function",
+                function: {
+                    name: "checkLeaveBalance",
+                    description: "Returns the employee's current leave balance.",
+                    parameters: {
+                        type: "object",
+                        properties: {},
+                    },
+                },
+            },
+            {
+                type: "function",
+                function: {
+                    name: "applyLeave",
+                    description: "Apply leave for an employee.",
+                    parameters: {
+                        type: "object",
+                        properties: {
+                            type: {
+                                type: "string",
+                                enum: [
+                                    "sickLeave",
+                                    "privilegeLeave",
+                                    "unpaidLeave",
+                                ],
+                            },
+                            days: {
+                                type: "number",
+                            },
+                        },
+                        required: ["type", "days"],
+                    },
+                },
+            },
+        ];
     </script>
-  </body>
+</body>
+
 </html>
