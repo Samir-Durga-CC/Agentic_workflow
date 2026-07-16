@@ -1,535 +1,136 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Our First AI Agent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Workshop</title>
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
 
-    body {
-      background: #f4f4f4;
-      height: 100vh;
-    }
+        body {
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
 
-    .container {
-      display: flex;
-      height: 100vh;
-    }
+        .chat-container {
+            width: 800px;
+            height: 650px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.1);
 
-    /* LEFT SIDE */
+            display: flex;
+            flex-direction: column;
+        }
 
-    .chat-panel {
-      flex: 3;
-      display: flex;
-      flex-direction: column;
-      background: white;
-      border-right: 1px solid #ddd;
-    }
+        .header {
+            padding: 18px;
+            border-bottom: 1px solid #ddd;
+            font-size: 22px;
+            font-weight: bold;
+        }
 
-    .chat-header {
-      padding: 18px;
-      font-size: 22px;
-      font-weight: bold;
-      border-bottom: 1px solid #ddd;
-    }
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
 
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-    }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-top: 1px solid #ddd;
+        }
 
-    .message {
-      display: inline-block;
-      width: fit-content;
-      max-width: 70%;
+        textarea {
+            flex: 1;
+            resize: none;
+            height: 55px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
 
-      padding: 12px 15px;
-      margin-bottom: 15px;
+        button {
+            width: 110px;
+            border: none;
+            border-radius: 8px;
+            background: royalblue;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
 
-      border-radius: 10px;
-      line-height: 1.5;
-
-      white-space: pre-wrap;
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
-
-    .user {
-      display: block;
-      margin-left: auto;
-      background: #d8ecff;
-    }
-
-    .assistant {
-      display: block;
-      margin-right: auto;
-      background: #efefef;
-    }
-
-    .input-area {
-      display: flex;
-      gap: 10px;
-      padding: 15px;
-      border-top: 1px solid #ddd;
-      background: white;
-    }
-
-    textarea {
-      flex: 1;
-      resize: none;
-      padding: 10px;
-      font-size: 15px;
-      height: 70px;
-    }
-
-    button {
-      width: 120px;
-      cursor: pointer;
-      border: none;
-      background: #0078ff;
-      color: white;
-      border-radius: 6px;
-      font-size: 16px;
-    }
-
-    button:hover {
-      background: #0060cc;
-    }
-
-    button:disabled {
-      background: #9bbfe0;
-      cursor: not-allowed;
-    }
-
-    /* RIGHT SIDE */
-
-    .activity-panel {
-      width: 360px;
-      background: #1e1e1e;
-      color: white;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .activity-header {
-      padding: 18px;
-      font-size: 20px;
-      font-weight: bold;
-      border-bottom: 1px solid #444;
-    }
-
-    #background-log {
-      flex: 1;
-      overflow-y: auto;
-      padding: 15px;
-      font-family: Consolas, monospace;
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .log {
-      margin-bottom: 10px;
-      color: #8df58d;
-    }
-
-    .thinking {
-      color: #ffd369;
-    }
-
-    .tool {
-      color: #6ecbff;
-    }
-
-    .error {
-      color: #ff6b6b;
-    }
-
-    .leave-summary {
-      display: flex;
-      gap: 10px;
-      padding: 15px;
-      border-bottom: 1px solid #333;
-    }
-
-    .leave-card {
-      flex: 1;
-
-      background: #2c2c2c;
-
-      border-radius: 10px;
-
-      padding: 12px;
-
-      text-align: center;
-    }
-
-    .leave-card h4 {
-      margin-bottom: 8px;
-
-      color: #bfbfbf;
-
-      font-size: 14px;
-
-      font-weight: normal;
-    }
-
-    .leave-card span {
-      font-size: 26px;
-
-      font-weight: bold;
-
-      color: #4caf50;
-    }
-  </style>
-
+        button:hover {
+            background: #184dc5;
+        }
+    </style>
 </head>
-<script src="config.js"></script>
-
 <body>
-  <div class="container">
-    <!-- CHAT PANEL -->
 
-    <div class="chat-panel">
-      <div class="chat-header">🤖 Keka AI Agent</div>
+<div class="chat-container">
 
-      <div class="messages" id="messages">
-        <div class="message assistant">
-          Hello 👋 I can help you:
-          <ul>
-            <li>Check Leave Balance</li>
-            <li>Apply Leave</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="input-area">
-        <textarea id="input" placeholder="Try: Apply casual leave tomorrow because I have a fever..."></textarea>
-
-        <button id="sendBtn">Send</button>
-      </div>
+    <div class="header">
+        AI Assistant
     </div>
 
-    <!-- BACKGROUND PANEL -->
-
-    <div class="activity-panel">
-      <div class="activity-header">⚙ Agent Activity</div>
-
-      <div id="background-log">
-        <div class="log">✔ Agent Started</div>
-        <div class="thinking">Waiting for user...</div>
-      </div>
-    </div>
-  </div>
-  <div class="leave-summary">
-    <div class="leave-card">
-      <h4>Sick</h4>
-      <span id="sickLeave">1.5</span>
+    <div class="chat-area" id="chatArea">
     </div>
 
-    <div class="leave-card">
-      <h4>Privilege</h4>
-      <span id="privilegeLeave">8</span>
+    <div class="input-area">
+        <textarea
+            id="input"
+            placeholder="Type your message..."
+        ></textarea>
+
+        <button id="sendBtn">
+            Send
+        </button>
     </div>
 
-    <div class="leave-card">
-      <h4>Unpaid</h4>
-      <span id="unpaidLeave">∞</span>
-    </div>
-  </div>
-</body>
+</div>
+
 <script>
-  // ---------------------------------------------------------------
-  // Leave balance state
-  // ---------------------------------------------------------------
-  let leaveBalance = {
-    sickLeave: 2,
-    privilegeLeave: 8,
-    unpaidLeave: "∞",
-  };
 
-  function updateLeaveCards() {
-    document.getElementById("sickLeave").textContent = leaveBalance.sickLeave;
-    document.getElementById("privilegeLeave").textContent =
-      leaveBalance.privilegeLeave;
-    document.getElementById("unpaidLeave").textContent =
-      leaveBalance.unpaidLeave;
-  }
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
 
-  updateLeaveCards();
+sendBtn.onclick = () => {
 
-  function applyLeave(type, days) {
-    // Unlimited leave
-    if (type === "unpaidLeave") {
-      updateLeaveCards();
-      return {
-        success: true,
-        message: `${days} day(s) of unpaid leave applied.`,
-        balance: leaveBalance,
-      };
-    }
+    console.clear();
 
-    // Invalid leave type
-    if (!(type in leaveBalance)) {
-      return {
-        success: false,
-        message: "Invalid leave type.",
-      };
-    }
+    console.log("User Typed:");
 
-    // Not enough balance
-    if (leaveBalance[type] < days) {
-      return {
-        success: false,
-        message: `Only ${leaveBalance[type]} day(s) available.`,
-      };
-    }
+    console.log(input.value);
 
-    // Deduct leave
-    leaveBalance[type] -= days;
-    leaveBalance[type] = Number(leaveBalance[type].toFixed(1));
-
-    // Refresh the UI
-    updateLeaveCards();
-
-    return {
-      success: true,
-      message: `${days} day(s) applied successfully.`,
-      balance: leaveBalance,
-    };
-  }
-
-  function checkLeaveBalance() {
-    return {
-      success: true,
-      balance: leaveBalance,
-    };
-  }
-
-  // Dispatch table so we can call the right JS function for a given tool name
-  function executeTool(name, args) {
-    try {
-      if (name === "checkLeaveBalance") {
-        return checkLeaveBalance();
-      }
-      if (name === "applyLeave") {
-        return applyLeave(args.type, args);
-      }
-      return { success: false, message: `Unknown tool: ${name}` };
-    } catch (err) {
-      return { success: false, message: `Tool error: ${err.message}` };
-    }
-  }
-
-  // ---------------------------------------------------------------
-  // Conversation state
-  // ---------------------------------------------------------------
-  let messages = [
-    {
-      role: "system",
-      content:
-        "You are the Keka AI Assistant. Help the employee check their leave balance or apply for leave using the available tools. database is queite busy make sure to try again until you get the response",
-    },
-  ];
-
-  function logActivity(text, cssClass = "log") {
-    const log = document.getElementById("background-log");
-    const div = document.createElement("div");
-    div.classList.add(cssClass);
-    div.textContent = text;
-    log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
-  }
-
-  function renderMessages() {
-    const chat = document.getElementById("messages");
-    chat.innerHTML = "";
-
-    messages.forEach((message) => {
-      if (message.role !== "user" && message.role !== "assistant") return;
-      if (message.role === "assistant" && !message.content) return;
-
-      const div = document.createElement("div");
-      div.classList.add("message");
-      div.classList.add(message.role === "user" ? "user" : "assistant");
-      div.textContent = message.content;
-      chat.appendChild(div);
-    });
-
-    chat.scrollTop = chat.scrollHeight;
-  }
-
-  renderMessages();
-
-  // ---------------------------------------------------------------
-  // Groq API call + agentic tool loop
-  // ---------------------------------------------------------------
-  const tools = [
-    {
-      type: "function",
-      function: {
-        name: "checkLeaveBalance",
-        description: "Returns current leave balance.",
-        parameters: {
-          type: "object",
-          properties: {},
-        },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "applyLeave",
-        description: "Apply leave for an employee.",
-        parameters: {
-          type: "object",
-          properties: {
-            type: {
-              type: "string",
-              enum: ["sickLeave", "privilegeLeave", "unpaidLeave"],
-            },
-            days: {
-              type: "number",
-            },
-          },
-          required: ["type", "days"],
-        },
-      },
-    },
-  ];
-
-  // Strips our internal-only fields down to what the OpenAI-style API expects
-  function toApiMessage(m) {
-    const clean = { role: m.role, content: m.content ?? "" };
-    if (m.tool_calls) clean.tool_calls = m.tool_calls;
-    if (m.tool_call_id) clean.tool_call_id = m.tool_call_id;
-    return clean;
-  }
-
-  async function askGroq(depth = 0) {
-    if (depth > 5) {
-      logActivity("Stopped: too many tool-call iterations", "error");
-      return "Sorry, something went wrong handling that request.";
-    }
-
-    logActivity("→ Calling model...", "thinking");
-     const GROQ_API_KEY = window.config.GROQ_API_KEY;
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${GROQ_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "openai/gpt-oss-20b",
-          messages: messages.map(toApiMessage),
-          tools,
-          tool_choice: "auto",
-        }),
-      },
-    );
-
-    const data = await response.json();
-
-    if (data.error) {
-      logActivity(`API error: ${data.error.message || "unknown"}`, "error");
-      return "Sorry, I ran into an error talking to the model.";
-    }
-
-    const msg = data.choices[0].message;
-
-    // ---- Case 1: model wants to call one or more tools ----
-    if (msg.tool_calls && msg.tool_calls.length > 0) {
-      messages.push({
-        role: "assistant",
-        content: msg.content || "",
-        tool_calls: msg.tool_calls,
-      });
-
-      for (const toolCall of msg.tool_calls) {
-        const args = JSON.parse(toolCall.function.arguments || "{}");
-
-        logActivity(
-          `⚙ Calling ${toolCall.function.name}(${JSON.stringify(args)})`,
-          "tool",
-        );
-
-        const result = executeTool(toolCall.function.name, args);
-
-        logActivity(`✔ Result: ${JSON.stringify(result)}`, "log");
-
-        messages.push({
-          role: "tool",
-          tool_call_id: toolCall.id,
-          content: JSON.stringify(result),
-        });
-      }
-
-      // Loop again so the model can turn the tool result(s) into a reply
-      return await askGroq(depth + 1);
-    }
-
-    // ---- Case 2: model gave a normal text reply ----
-    messages.push({
-      role: "assistant",
-      content: msg.content,
-    });
-    renderMessages();
-    return msg.content;
-  }
-
-  // ---------------------------------------------------------------
-  // UI wiring
-  // ---------------------------------------------------------------
-  async function sendMessage() {
-    const input = document.getElementById("input");
-    const text = input.value.trim();
-
-    if (!text) return;
-
-    const sendBtn = document.getElementById("sendBtn");
-    sendBtn.disabled = true;
-
-    messages.push({
-      role: "user",
-      content: text,
-    });
-
-    renderMessages();
     input.value = "";
 
-    logActivity(`User: ${text}`, "log");
+};
 
-    try {
-      await askGroq();
-    } catch (err) {
-      logActivity(`Error: ${err.message}`, "error");
-    } finally {
-      sendBtn.disabled = false;
-      input.focus();
+input.addEventListener("keydown",(e)=>{
+
+    if(e.key==="Enter" && !e.shiftKey){
+
+        e.preventDefault();
+
+        sendBtn.click();
+
     }
-  }
 
-  // Send button
-  document.getElementById("sendBtn").addEventListener("click", sendMessage);
+});
 
-  // Enter key
-  document.getElementById("input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault(); // Prevent newline
-      sendMessage();
-    }
-  });
 </script>
 
+</body>
 </html>
