@@ -75,6 +75,23 @@
         button:hover {
             background: #184dc5;
         }
+        .message{
+    max-width:70%;
+    padding:12px 15px;
+    border-radius:10px;
+    margin-bottom:15px;
+    white-space:pre-wrap;
+    width:fit-content;
+}
+
+.user{
+    margin-left:auto;
+    background:#d8ecff;
+}
+
+.assistant{
+    background:#ececec;
+}
     </style>
 </head>
 <body>
@@ -105,18 +122,50 @@
 
 const input = document.getElementById("input");
 const sendBtn = document.getElementById("sendBtn");
+const chatArea = document.getElementById("chatArea");
+
+let messages = [];
 
 sendBtn.onclick = () => {
 
+    const text = input.value.trim();
+
+
+    if (!text) return;
+
+    messages.push({
+        role: "user",
+        content: text
+    });
+
+  
+
+    renderMessages();
+
     console.clear();
-
-    console.log("User Typed:");
-
-    console.log(input.value);
+    console.log(messages);
 
     input.value = "";
 
 };
+
+function renderMessages() {
+
+    chatArea.innerHTML = "";
+
+    messages.forEach(message => {
+
+        const div = document.createElement("div");
+
+        div.className = `message ${message.role}`;
+
+        div.textContent = message.content;
+
+        chatArea.appendChild(div);
+
+    });
+
+}
 
 input.addEventListener("keydown",(e)=>{
 
@@ -129,7 +178,6 @@ input.addEventListener("keydown",(e)=>{
     }
 
 });
-
 </script>
 
 </body>
