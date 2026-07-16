@@ -124,7 +124,13 @@ const input = document.getElementById("input");
 const sendBtn = document.getElementById("sendBtn");
 const chatArea = document.getElementById("chatArea");
 
-let messages = [];
+let messages = [
+  {
+    role: "assistant",
+    content: "HI, how can i help you today?"
+  }
+];
+renderMessages();
 
 sendBtn.onclick = () => {
 
