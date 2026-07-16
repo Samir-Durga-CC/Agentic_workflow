@@ -93,6 +93,7 @@
     background:#ececec;
 }
     </style>
+    <script src="config.js"></script>
 </head>
 <body>
 
@@ -124,66 +125,131 @@ const input = document.getElementById("input");
 const sendBtn = document.getElementById("sendBtn");
 const chatArea = document.getElementById("chatArea");
 
+ const GROQ_API_KEY = window.config.GROQ_API_KEY;
+        
+
 let messages = [
   {
-    role: "assistant",
-    content: "HI, how can i help you today?"
-  }
+    role: "system",
+    content:
+      "You are a helpful assistant.If user ask to do some read write operation or required tool help you can say i don't have access to that resource and i can provide the guidance.give the repsonse in the short and concise manner.",
+  },
 ];
-renderMessages();
 
-sendBtn.onclick = () => {
+// -------------------- Send --------------------
 
-    const text = input.value.trim();
+sendBtn.onclick = async () => {
+  const text = input.value.trim();
 
+  if (!text) return;
 
-    if (!text) return;
+  sendBtn.disabled = true;
 
-    messages.push({
-        role: "user",
-        content: text
-    });
+  messages.push({
+    role: "user",
+    content: text,
+  });
 
-  
+  renderMessages();
+
+  input.value = "";
+
+  await askGroq();
+
+  sendBtn.disabled = false;
+  input.focus();
+};
+
+// -------------------- Render --------------------
+
+function renderMessages() {
+  chatArea.innerHTML = "";
+
+  messages.forEach((message) => {
+    if (message.role === "system") return;
+
+    const div = document.createElement("div");
+    div.className = `message ${message.role}`;
+    div.textContent = message.content;
+
+    chatArea.appendChild(div);
+  });
+
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+// -------------------- Enter Key --------------------
+
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendBtn.click();
+  }
+});
+
+// -------------------- LLM --------------------
+
+async function askGroq() {
+  // Temporary thinking message
+  messages.push({
+    role: "assistant",
+    content: "Thinking...",
+  });
+
+  renderMessages();
+
+  try {
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-20b",
+          messages,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const data = await response.json();
+
+    console.log("Complete API Response");
+    console.log(data);
+
+    const assistantReply =
+      data.choices?.[0]?.message?.content ??
+      "No response received.";
+
+    // Replace "Thinking..."
+    messages[messages.length - 1] = {
+      role: "assistant",
+      content: assistantReply,
+    };
 
     renderMessages();
 
     console.clear();
-    console.log(messages);
+    console.log("Conversation Memory");
+    console.table(messages);
+  } catch (err) {
+    messages[messages.length - 1] = {
+      role: "assistant",
+      content: "Something went wrong.",
+    };
 
-    input.value = "";
+    renderMessages();
 
-};
-
-function renderMessages() {
-
-    chatArea.innerHTML = "";
-
-    messages.forEach(message => {
-
-        const div = document.createElement("div");
-
-        div.className = `message ${message.role}`;
-
-        div.textContent = message.content;
-
-        chatArea.appendChild(div);
-
-    });
-
+    console.error(err);
+  }
 }
 
-input.addEventListener("keydown",(e)=>{
-
-    if(e.key==="Enter" && !e.shiftKey){
-
-        e.preventDefault();
-
-        sendBtn.click();
-
-    }
-
-});
 </script>
 
 </body>
